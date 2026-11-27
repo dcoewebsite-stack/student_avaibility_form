@@ -140,6 +140,8 @@ export async function POST(req: Request) {
     let claimMessage = `Successfully claimed ${reward.name}! Show code ${claimCode} to redeem.`;
     if (reward.id === 'b1000000-0000-0000-0000-000000000005' || reward.name.toLowerCase().includes('key ring')) {
       claimMessage = `🎉 Successfully claimed your Free D-CoE Key Ring! Your claim code is ${claimCode}. Collect it manually in-person at the D-CoE campus by presenting this code.`;
+    } else if (reward.id === 'b1000000-0000-0000-0000-000000000003' || reward.name.toLowerCase().includes('notebook')) {
+      claimMessage = `🎉 Successfully claimed your D-CoE Notebook & Pen! Your claim code is ${claimCode}. Collect it manually in-person at the D-CoE campus by presenting this code.`;
     } else if (reward.points_threshold === 200 || reward.name.toLowerCase().includes('1-day') || reward.name.toLowerCase().includes('workshop')) {
       claimMessage = `🎉 Successfully claimed your Free 1-Day Workshop! Your 100% coupon code is ${claimCode}. Present this coupon code during workshop registration to attend for free.`;
     }

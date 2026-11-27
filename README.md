@@ -27,7 +27,7 @@ It enables participants to express interest, select preferred 5-day workshop bat
   - Attendance mode preference (In-Person at IISc Campus vs. Online).
 - **Step 4 — Referral & Rewards Hub**:
   - Displays points earned, achievement badges (*Explorer*, *Pathfinder*, *Community Builder*).
-  - Unlocks merchandise redemption (D-CoE Key Ring, Swag Kit, Workshop Waivers).
+  - Unlocks reward redemption (D-CoE Key Ring, D-CoE Notebook & Pen, Workshop Waivers).
   - Generates personal invite code and 1-click WhatsApp share links.
   - Live log of friends who registered with your code and points earned from each referral.
 

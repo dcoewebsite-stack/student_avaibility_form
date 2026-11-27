@@ -27,7 +27,7 @@ INSERT INTO rewards (id, form_id, name, description, reward_type, points_thresho
 VALUES
     ('b1000000-0000-0000-0000-000000000001', 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', 'Priority Registration', 'Guaranteed priority seating for selected D-CoE workshops', 'perk', 50, 500, 1, 'ACTIVE'),
     ('b1000000-0000-0000-0000-000000000005', 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', 'D-CoE Key Ring', 'Free official D-CoE collectible key ring (Collect manually in-person at D-CoE campus)', 'physical', 125, 300, 1, 'ACTIVE'),
-    ('b1000000-0000-0000-0000-000000000003', 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', 'D-CoE Merchandise Kit', 'Official IISc D-CoE design notebook & swag pack', 'physical', 150, 100, 1, 'ACTIVE'),
+    ('b1000000-0000-0000-0000-000000000003', 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', 'D-CoE Notebook & Pen', 'Official IISc D-CoE notebook and pen set', 'physical', 150, 100, 1, 'ACTIVE'),
     ('b1000000-0000-0000-0000-000000000004', 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', 'Free 1-Day Workshop', '100% coupon for one complete 1-day workshop at IISc D-CoE', 'scholarship', 200, 50, 1, 'ACTIVE')
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,

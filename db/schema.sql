@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     designation VARCHAR(255),
     city VARCHAR(100),
     attendance_preference VARCHAR(50) DEFAULT 'in-person', -- 'in-person' or 'online'
-    heard_from VARCHAR(100) DEFAULT 'whatsapp', -- 'whatsapp', 'linkedin', 'instagram'
+    heard_from VARCHAR(100) DEFAULT 'whatsapp', -- 'whatsapp', 'linkedin', 'instagram', 'others'
     total_points INTEGER DEFAULT 0 CHECK (total_points >= 0),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP

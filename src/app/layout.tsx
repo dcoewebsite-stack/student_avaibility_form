@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'Tell D-CoE at IISc Bangalore when you are free and which workshop modules interest you. Earn instant points and redeem real perks!',
   openGraph: {
     title: 'D-CoE Preferred Module Dates | IISc Bangalore',
-    description: 'Select your preferred workshop modules at IISc Bangalore. Earn points and redeem free key rings, 1-day workshops & merchandise!',
+    description: 'Select your preferred workshop modules at IISc Bangalore. Earn points and redeem free key rings, D-CoE notebook & pen & 1-day workshops!',
     type: 'website',
   },
   twitter: {
@@ -23,7 +23,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="antialiased min-h-screen flex flex-col justify-between">
+      <body className="antialiased min-h-screen flex flex-col justify-between overflow-x-hidden">
         {children}
       </body>
     </html>

@@ -31,10 +31,10 @@ const REWARDS = [
   },
   { 
     id: 'b1000000-0000-0000-0000-000000000003', 
-    name: 'D-CoE Merchandise Kit', 
+    name: 'D-CoE Notebook & Pen', 
     points: 150, 
-    icon: '👕',
-    subtitle: 'Official notebook & swag' 
+    icon: '📓',
+    subtitle: 'Official D-CoE notebook & pen' 
   },
   { 
     id: 'b1000000-0000-0000-0000-000000000004', 
@@ -118,6 +118,7 @@ export default function Home() {
     city: '',
     attendance_preference: 'in-person',
     heard_from: 'whatsapp',
+    heard_from_other: '',
     referral_source: 'whatsapp',
     referral_code: '',
   });
@@ -378,7 +379,7 @@ export default function Home() {
   const remainingModulesForCertificate = Math.max(0, 8 - completedModuleCount);
 
   return (
-    <main className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 w-full">
+    <main className="max-w-4xl mx-auto px-3 py-4 sm:p-6 lg:p-8 w-full">
 
       {/* Floating Points Popup — Fixed Center of Screen */}
       {popup && (
@@ -388,41 +389,41 @@ export default function Home() {
           style={{ top: '50%', left: '50%' }}
         >
           <div
-            className={`flex items-center gap-2 px-6 py-3 rounded-2xl shadow-2xl font-black text-3xl border-2 ${
+            className={`flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3 rounded-2xl shadow-2xl font-black text-2xl sm:text-3xl border-2 whitespace-nowrap ${
               popup.value > 0
                 ? 'bg-emerald-500 text-white border-emerald-300'
                 : 'bg-red-500 text-white border-red-300'
             }`}
           >
             <span>{popup.value > 0 ? `+${popup.value}` : popup.value}</span>
-            <span className="text-2xl">{popup.value > 0 ? '⭐' : '💔'}</span>
+            <span className="text-xl sm:text-2xl">{popup.value > 0 ? '⭐' : '💔'}</span>
           </div>
         </div>
       )}
       {/* Header Bar */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6">
-        <div>
+      <header className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-200 mb-5 sm:mb-6">
+        <div className="min-w-0">
           <span className="text-xs font-bold tracking-wider text-sky-600">D-CoE @ IISc Bangalore</span>
-          <h1 className="text-lg sm:text-xl font-extrabold text-slate-800">Preferred Module Dates</h1>
+          <h1 className="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">Preferred Module Dates</h1>
         </div>
-        <div className="flex items-center gap-2.5 self-end sm:self-auto">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setShowLookupModal(true);
               setLookupError(null);
             }}
-            className="text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-full flex items-center gap-1.5 transition shadow-2xs"
+            className="text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 sm:py-1.5 rounded-full flex items-center gap-1.5 transition shadow-2xs"
             title="Already registered? Check points & referrals"
           >
-            <User className="w-3.5 h-3.5 text-sky-600" />
+            <User className="w-3.5 h-3.5 text-sky-600 shrink-0" />
             <span className="hidden sm:inline">Already Registered?</span>
             <span>Check Points</span>
           </button>
 
-          <div className="flex items-center gap-2 bg-gradient-to-r from-amber-50 to-orange-50 px-3 py-1.5 rounded-full border border-amber-200 shadow-2xs">
-            <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" />
-            <span className="font-bold text-amber-900 text-xs sm:text-sm">
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-gradient-to-r from-amber-50 to-orange-50 px-3 py-2 sm:py-1.5 rounded-full border border-amber-200 shadow-2xs shrink-0">
+            <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
+            <span className="font-bold text-amber-900 text-xs sm:text-sm whitespace-nowrap">
               {results && typeof results.totalPoints === 'number' ? results.totalPoints : calculateLivePoints()} Pts
             </span>
           </div>
@@ -431,22 +432,23 @@ export default function Home() {
 
       {/* Returning Participant Lookup Modal */}
       {showLookupModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-150">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center font-bold text-sm shadow-2xs">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-150">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center font-bold text-sm shadow-2xs shrink-0">
                   🏆
                 </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">Check Points & Referral Hub</h3>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm sm:text-base truncate">Check Points & Referral Hub</h3>
                   <p className="text-[11px] text-slate-500">View points, referrals & redeem unlocked perks</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowLookupModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
+                aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -469,7 +471,7 @@ export default function Home() {
                   placeholder="e.g. name@example.com"
                   value={lookupEmail}
                   onChange={(e) => setLookupEmail(e.target.value)}
-                  className="w-full text-sm p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                  className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
                 />
               </div>
 
@@ -479,18 +481,18 @@ export default function Home() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowLookupModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl border border-slate-200 sm:border-transparent"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={lookupLoading}
-                  className="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-1.5 disabled:opacity-50 transition active:scale-95"
+                  className="w-full sm:w-auto px-5 py-2.5 sm:py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50 transition active:scale-95"
                 >
                   <Search className="w-3.5 h-3.5" />
                   {lookupLoading ? 'Checking...' : 'View My Points & Rewards'}
@@ -503,62 +505,62 @@ export default function Home() {
 
       {/* STEP 0: WELCOME INTRO */}
       {step === 0 && (
-        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-100 text-center space-y-6">
-          <div className="w-16 h-16 bg-sky-100 rounded-full flex items-center justify-center mx-auto text-sky-600">
-            <Trophy className="w-8 h-8" />
+        <div className="bg-white rounded-2xl p-5 sm:p-8 shadow-md border border-slate-100 text-center space-y-5 sm:space-y-6">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 bg-sky-100 rounded-full flex items-center justify-center mx-auto text-sky-600">
+            <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Help us schedule workshops that work for you</h2>
+            <h2 className="text-xl sm:text-3xl font-bold text-slate-900 leading-snug">Help us schedule workshops that work for you</h2>
             <p className="text-slate-600 max-w-lg mx-auto mt-2 text-sm sm:text-base">
               Tell D-CoE at IISc when you&apos;re free and which modules interest you. Takes 2 minutes. Earn points and redeem real perks.
             </p>
           </div>
 
           {formData.referral_code && formData.referral_code.trim().toUpperCase().startsWith('DCOE-') && (
-            <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-200 mx-auto">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-emerald-50 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-200 mx-auto max-w-full">
               <span>🎉</span>
               <span>Referral Applied ({formData.referral_code.trim().toUpperCase()}) — +25 Points Bonus Active!</span>
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left pt-2">
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="text-xl mb-1 block">⏱️ 2 Minutes</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left pt-2">
+            <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-lg sm:text-xl mb-1 block font-semibold">⏱️ 2 Minutes</span>
               <p className="text-xs text-slate-500">Quick interactive preference form</p>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="text-xl mb-1 block">🏆 Earn Points</span>
+            <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-lg sm:text-xl mb-1 block font-semibold">🏆 Earn Points</span>
               <p className="text-xs text-slate-500">Instant points for every preference provided</p>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="text-xl mb-1 block">🎁 Real Perks</span>
-              <p className="text-xs text-slate-500">Free key rings, 1-day workshops & merchandise</p>
+            <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-lg sm:text-xl mb-1 block font-semibold">🎁 Real Perks</span>
+              <p className="text-xs text-slate-500">Free key rings, D-CoE notebook &amp; pen &amp; 1-day workshops</p>
             </div>
           </div>
 
           <button
             onClick={() => setStep(1)}
-            className="w-full sm:w-auto px-8 py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-sky-500/20 transition duration-200 flex items-center justify-center gap-2 mx-auto"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-sky-500/20 transition duration-200 flex items-center justify-center gap-2 mx-auto text-sm sm:text-base active:scale-[0.99]"
           >
-            Start — Earn Your First 10 Points
-            <ChevronRight className="w-5 h-5" />
+            <span>Start — Earn Your First 10 Points</span>
+            <ChevronRight className="w-5 h-5 shrink-0" />
           </button>
         </div>
       )}
 
       {/* STEP 1: MODULE SELECTION */}
       {step === 1 && (
-        <div className="space-y-6">
-          <div className="flex justify-between items-center">
+        <div className="space-y-5 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
             <div>
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Step 1 of 3</span>
-              <h2 className="text-xl font-bold text-slate-900">Build Your Product & Innovation Path</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">Build Your Product & Innovation Path</h2>
             </div>
-            <div className="text-right">
+            <div className="text-left sm:text-right">
               <span className="text-xs font-medium text-slate-500 block">{Object.keys(moduleSelections).length} of 8 selected</span>
               {completedModuleCount > 0 && (
-                <span className="text-[11px] font-bold text-emerald-600 flex items-center justify-end gap-1 mt-0.5">
-                  <GraduationCap className="w-3.5 h-3.5" />
+                <span className="text-[11px] font-bold text-emerald-600 flex items-center justify-start sm:justify-end gap-1 mt-0.5">
+                  <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                   {remainingModulesForCertificate === 0
                     ? 'All 8 Done · Certificate Unlocked!'
                     : `${remainingModulesForCertificate} remaining to unlock Certificate`}
@@ -567,13 +569,13 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {MODULES.map((m) => {
               const currentStatus = moduleSelections[m.id];
               return (
                 <div
                   key={m.id}
-                  className={`p-5 rounded-xl border transition-all ${
+                  className={`p-4 sm:p-5 rounded-xl border transition-all ${
                     currentStatus === 'completed'
                       ? 'bg-emerald-50/40 border-emerald-300 shadow-sm'
                       : currentStatus === 'interested'
@@ -581,7 +583,7 @@ export default function Home() {
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex justify-between items-start mb-2">
+                  <div className="flex justify-between items-start gap-2 mb-2">
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Module #{m.id}</span>
                     {currentStatus === 'completed' ? (
                       <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
@@ -591,8 +593,8 @@ export default function Home() {
                       <span className="text-xs text-sky-600 font-semibold">+5 / +10 pts</span>
                     )}
                   </div>
-                  <h3 className="font-bold text-slate-800 text-base">{m.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1 mb-2">{m.desc}</p>
+                  <h3 className="font-bold text-slate-800 text-sm sm:text-base">{m.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 mb-3">{m.desc}</p>
 
                   {currentStatus === 'completed' && (
                     <div className="mb-3 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium flex items-center gap-1.5 animate-in fade-in duration-200">
@@ -605,11 +607,11 @@ export default function Home() {
                     </div>
                   )}
 
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => handleModuleToggle(m.id, 'interested')}
-                      className={`flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg border transition ${
+                      className={`py-2.5 sm:py-1.5 px-2.5 sm:px-3 text-xs font-semibold rounded-lg border transition text-center ${
                         currentStatus === 'interested'
                           ? 'bg-sky-600 text-white border-sky-600'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -620,7 +622,7 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => handleModuleToggle(m.id, 'completed')}
-                      className={`flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg border transition ${
+                      className={`py-2.5 sm:py-1.5 px-2.5 sm:px-3 text-xs font-semibold rounded-lg border transition text-center ${
                         currentStatus === 'completed'
                           ? 'bg-emerald-600 text-white border-emerald-600'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -634,13 +636,18 @@ export default function Home() {
             })}
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t border-slate-200">
-            <button onClick={() => setStep(0)} className="text-sm font-semibold text-slate-500 hover:text-slate-800">
+          <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={() => setStep(0)}
+              className="py-2.5 sm:py-1.5 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800 rounded-xl border border-slate-200 sm:border-transparent text-center"
+            >
               Back
             </button>
             <button
+              type="button"
               onClick={() => setStep(2)}
-              className="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-sm shadow flex items-center gap-1.5"
+              className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-sm shadow flex items-center justify-center gap-1.5"
             >
               Next: Preferred Dates <ChevronRight className="w-4 h-4" />
             </button>
@@ -650,15 +657,15 @@ export default function Home() {
 
       {/* STEP 2: PREFERRED DATES */}
       {step === 2 && (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
           <div>
             <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Step 2 of 3</span>
-            <h2 className="text-xl font-bold text-slate-900">When Can You Attend?</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">When Can You Attend?</h2>
             <p className="text-xs text-slate-500">Select up to 2 preferred Monday 5-day batches for your interested modules (+5 pts per batch)</p>
           </div>
 
           {interestedModules.length === 0 && completedModules.length === 0 ? (
-            <div className="p-8 text-center bg-white rounded-xl border border-slate-200 text-slate-500">
+            <div className="p-6 sm:p-8 text-center bg-white rounded-xl border border-slate-200 text-slate-500 text-sm">
               No modules selected in Step 1. Please go back and select at least one module.
             </div>
           ) : (
@@ -666,8 +673,8 @@ export default function Home() {
               {/* Interested Modules Section — Interactive Monday Batch Selection */}
               {interestedModules.length > 0 ? (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-sky-600" />
+                  <div className="flex items-start sm:items-center gap-2">
+                    <Calendar className="w-4 h-4 text-sky-600 shrink-0 mt-0.5 sm:mt-0" />
                     <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                       Select 5-Day Monday Batches for Upcoming Modules ({interestedModules.length})
                     </span>
@@ -675,18 +682,18 @@ export default function Home() {
                   {interestedModules.map((mod) => {
                     const dates = preferredDates[mod.id] || ['', ''];
                     return (
-                      <div key={mod.id} className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
-                        <div className="flex justify-between items-start">
-                          <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-bold">
+                      <div key={mod.id} className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1.5">
+                          <h3 className="font-bold text-slate-800 text-sm flex flex-wrap items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-bold shrink-0">
                               Module #{mod.id}
                             </span>
-                            {mod.title}
+                            <span>{mod.title}</span>
                           </h3>
-                          <span className="text-xs text-sky-600 font-semibold">+5 pts / batch</span>
+                          <span className="text-xs text-sky-600 font-semibold shrink-0">+5 pts / batch</span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                           {[0, 1].map((idx) => {
                             const selectedVal = dates[idx] || '';
                             const otherSelectedVal = dates[idx === 0 ? 1 : 0] || '';
@@ -701,7 +708,7 @@ export default function Home() {
                                 <select
                                   value={selectedVal}
                                   onChange={(e) => handleDateChange(mod.id, idx, e.target.value)}
-                                  className="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-sm"
+                                  className="w-full text-sm sm:text-xs p-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-sm"
                                 >
                                   <option value="">-- Select Upcoming Monday Batch --</option>
                                   {upcomingMondayGroups.map((grp) => (
@@ -735,10 +742,10 @@ export default function Home() {
                   })}
                 </div>
               ) : (
-                <div className="p-5 bg-emerald-50/70 rounded-xl border border-emerald-200 text-emerald-950 text-sm">
+                <div className="p-4 sm:p-5 bg-emerald-50/70 rounded-xl border border-emerald-200 text-emerald-950 text-sm">
                   <div className="font-bold flex items-center gap-2 mb-1">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    All Selected Modules Are Already Completed
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>All Selected Modules Are Already Completed</span>
                   </div>
                   <p className="text-xs text-emerald-700">
                     No start dates are needed for completed modules! Your credits are recorded toward your PG Certificate. Click &quot;Next: Contact Details&quot; to continue.
@@ -749,33 +756,35 @@ export default function Home() {
               {/* Completed Modules Section — Read-Only Data */}
               {completedModules.length > 0 && (
                 <div className="space-y-3 pt-3 border-t border-slate-200">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                         Already Completed Modules ({completedModules.length})
                       </span>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
-                      <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
-                      {remainingModulesForCertificate === 0
-                        ? '🎉 All 8 Done · Certificate Unlocked!'
-                        : `${remainingModulesForCertificate} remaining module${remainingModulesForCertificate === 1 ? '' : 's'} to unlock Certificate`}
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5 self-start sm:self-auto">
+                      <GraduationCap className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>
+                        {remainingModulesForCertificate === 0
+                          ? '🎉 All 8 Done · Certificate Unlocked!'
+                          : `${remainingModulesForCertificate} remaining module${remainingModulesForCertificate === 1 ? '' : 's'} to unlock Certificate`}
+                      </span>
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {completedModules.map((mod) => (
                       <div
                         key={mod.id}
-                        className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 flex items-center justify-between"
+                        className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 flex items-center justify-between gap-2"
                       >
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs shrink-0">
                             #{mod.id}
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <h4 className="text-xs font-bold text-slate-800 line-clamp-1">{mod.title}</h4>
-                            <p className="text-[11px] text-emerald-600 font-medium">
+                            <p className="text-[11px] text-emerald-600 font-medium truncate">
                               {remainingModulesForCertificate === 0
                                 ? 'Credited to Certificate · Unlocked!'
                                 : `Credited · ${remainingModulesForCertificate} remaining module${remainingModulesForCertificate === 1 ? '' : 's'} to unlock Certificate`}
@@ -793,13 +802,18 @@ export default function Home() {
             </div>
           )}
 
-          <div className="flex justify-between items-center pt-4 border-t border-slate-200">
-            <button onClick={() => setStep(1)} className="text-sm font-semibold text-slate-500 hover:text-slate-800">
+          <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="py-2.5 sm:py-1.5 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800 rounded-xl border border-slate-200 sm:border-transparent text-center"
+            >
               Back
             </button>
             <button
+              type="button"
               onClick={() => setStep(3)}
-              className="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-sm shadow flex items-center gap-1.5"
+              className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-sm shadow flex items-center justify-center gap-1.5"
             >
               Next: Contact Details <ChevronRight className="w-4 h-4" />
             </button>
@@ -809,24 +823,24 @@ export default function Home() {
 
       {/* STEP 3: CONTACT DETAILS & SUBMIT */}
       {step === 3 && (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
           <div>
             <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Step 3 of 3</span>
-            <h2 className="text-xl font-bold text-slate-900">Your Contact & Profile Information</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">Your Contact & Profile Information</h2>
             <p className="text-xs text-slate-500">Provide details to unlock your certificate tracking & rewards (+10 pts)</p>
           </div>
 
           {submitError && (
             submitError?.alreadySubmitted ? (
-              <div className="p-5 bg-sky-50 border border-sky-300 rounded-2xl text-sky-950 text-sm space-y-3 shadow-sm animate-in fade-in duration-200">
+              <div className="p-4 sm:p-5 bg-sky-50 border border-sky-300 rounded-2xl text-sky-950 text-sm space-y-3 shadow-sm animate-in fade-in duration-200">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-full bg-sky-200 text-sky-800 flex items-center justify-center font-bold shrink-0 text-base shadow-xs">
                     👋
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-bold text-sky-950 text-base">You are already registered!</div>
-                    <p className="text-xs text-sky-800 mt-0.5 leading-relaxed">
-                      The email <strong className="font-mono text-sky-900">{submitError.email}</strong> is already registered with{' '}
+                    <p className="text-xs text-sky-800 mt-0.5 leading-relaxed break-words">
+                      The email <strong className="font-mono text-sky-900 break-all">{submitError.email}</strong> is already registered with{' '}
                       <span className="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded border border-amber-200">
                         {submitError.existingPoints} pts
                       </span>.
@@ -839,16 +853,16 @@ export default function Home() {
                   disabled={lookupLoading}
                   className="w-full sm:w-auto px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition active:scale-95"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  {lookupLoading ? 'Loading Your Profile...' : 'View My Points, Referrals & Rewards Hub →'}
+                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>{lookupLoading ? 'Loading Your Profile...' : 'View My Points, Referrals & Rewards Hub →'}</span>
                 </button>
               </div>
             ) : (
               <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-sm flex items-start gap-3 shadow-sm">
                 <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <div className="font-bold text-rose-900">Submission Notice</div>
-                  <div className="text-xs text-rose-700 leading-relaxed">
+                  <div className="text-xs text-rose-700 leading-relaxed break-words">
                     {typeof submitError === 'object' ? submitError.message : submitError}
                   </div>
                 </div>
@@ -856,7 +870,7 @@ export default function Home() {
             )
           )}
 
-          <div className="bg-white p-6 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1">First Name *</label>
               <input
@@ -865,7 +879,7 @@ export default function Home() {
                 placeholder="Anwesha"
                 value={formData.first_name}
                 onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                className="w-full text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
             <div>
@@ -875,7 +889,7 @@ export default function Home() {
                 placeholder="Roy"
                 value={formData.last_name}
                 onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                className="w-full text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
@@ -890,7 +904,7 @@ export default function Home() {
                   setFormData({ ...formData, email: e.target.value });
                   if (submitError) setSubmitError(null);
                 }}
-                className="w-full text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
@@ -902,7 +916,7 @@ export default function Home() {
                 placeholder="+91 9876543210"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
@@ -914,7 +928,7 @@ export default function Home() {
                 placeholder="IISc / Company"
                 value={formData.organization}
                 onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                className="w-full text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
@@ -926,68 +940,102 @@ export default function Home() {
                 placeholder="Bangalore"
                 value={formData.city}
                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                className="w-full text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
             {/* Row 4: How did you hear about us */}
             <div className="sm:col-span-2">
               <label className="text-xs font-semibold text-slate-700 block mb-2">How did you hear about us?</label>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="heard_from"
-                    value="whatsapp"
-                    checked={(formData.heard_from || formData.referral_source) === 'whatsapp'}
-                    onChange={(e) => setFormData({ ...formData, heard_from: e.target.value, referral_source: e.target.value })}
-                  />
-                  <span>WhatsApp</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="heard_from"
-                    value="linkedin"
-                    checked={(formData.heard_from || formData.referral_source) === 'linkedin'}
-                    onChange={(e) => setFormData({ ...formData, heard_from: e.target.value, referral_source: e.target.value })}
-                  />
-                  <span>LinkedIn</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="heard_from"
-                    value="instagram"
-                    checked={(formData.heard_from || formData.referral_source) === 'instagram'}
-                    onChange={(e) => setFormData({ ...formData, heard_from: e.target.value, referral_source: e.target.value })}
-                  />
-                  <span>Instagram</span>
-                </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[
+                  { value: 'whatsapp', label: 'WhatsApp' },
+                  { value: 'linkedin', label: 'LinkedIn' },
+                  { value: 'instagram', label: 'Instagram' },
+                  { value: 'others', label: 'Others' },
+                ].map((opt) => {
+                  const isSelected = (formData.heard_from || formData.referral_source) === opt.value;
+                  return (
+                    <label
+                      key={opt.value}
+                      className={`flex items-center gap-2 text-xs sm:text-sm px-3 py-2.5 sm:py-2 rounded-lg border cursor-pointer transition ${
+                        isSelected
+                          ? 'bg-sky-50 border-sky-400 text-sky-900 font-semibold'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="heard_from"
+                        value={opt.value}
+                        checked={isSelected}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            heard_from: e.target.value,
+                            referral_source: e.target.value,
+                            heard_from_other: e.target.value === 'others' ? formData.heard_from_other : '',
+                          })
+                        }
+                        className="shrink-0 accent-sky-600"
+                      />
+                      <span className="truncate">{opt.label}</span>
+                    </label>
+                  );
+                })}
               </div>
+
+              {(formData.heard_from || formData.referral_source) === 'others' && (
+                <div className="mt-2.5">
+                  <input
+                    type="text"
+                    maxLength={80}
+                    placeholder="Please specify where you heard about us (optional)"
+                    value={formData.heard_from_other}
+                    onChange={(e) => setFormData({ ...formData, heard_from_other: e.target.value })}
+                    className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50/60"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Row 5: Attendance Preference */}
             <div className="sm:col-span-2">
               <label className="text-xs font-semibold text-slate-700 block mb-2">Attendance Preference</label>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label
+                  className={`flex items-center gap-2 text-xs sm:text-sm px-3 py-2.5 sm:py-2 rounded-lg border cursor-pointer transition ${
+                    formData.attendance_preference === 'in-person'
+                      ? 'bg-sky-50 border-sky-400 text-sky-900 font-semibold'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
                   <input
                     type="radio"
                     name="attendance"
                     value="in-person"
                     checked={formData.attendance_preference === 'in-person'}
                     onChange={(e) => setFormData({ ...formData, attendance_preference: e.target.value })}
+                    className="shrink-0 accent-sky-600"
                   />
-                  <span>In-Person at IISc Campus <span className="text-emerald-600 font-semibold text-[11px]">(+5 bonus pts)</span></span>
+                  <span>
+                    In-Person at IISc Campus <span className="text-emerald-600 font-semibold text-[11px]">(+5 bonus pts)</span>
+                  </span>
                 </label>
-                <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                <label
+                  className={`flex items-center gap-2 text-xs sm:text-sm px-3 py-2.5 sm:py-2 rounded-lg border cursor-pointer transition ${
+                    formData.attendance_preference === 'online'
+                      ? 'bg-sky-50 border-sky-400 text-sky-900 font-semibold'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
                   <input
                     type="radio"
                     name="attendance"
                     value="online"
                     checked={formData.attendance_preference === 'online'}
                     onChange={(e) => setFormData({ ...formData, attendance_preference: e.target.value })}
+                    className="shrink-0 accent-sky-600"
                   />
                   <span>Fully Online</span>
                 </label>
@@ -996,11 +1044,11 @@ export default function Home() {
 
             {/* Row 6: Referral Code (Optional) */}
             <div className="sm:col-span-2">
-              <div className="flex items-center justify-between mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                 <label className="text-xs font-semibold text-sky-700 flex items-center gap-1">
-                  <Share2 className="w-3.5 h-3.5"/> Referral Code (Optional)
+                  <Share2 className="w-3.5 h-3.5 shrink-0"/> Referral Code (Optional)
                 </label>
-                {formData.referral_code && formData.referral_code.trim().toUpperCase().startsWith('DCOE-') && formData.referral_code.trim().length >= 7 && (
+                {formData.referral_code && isValidReferralCode(formData.referral_code) && (
                   <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
                     ✓ +25 pts bonus active
                   </span>
@@ -1011,7 +1059,7 @@ export default function Home() {
                 placeholder="DCOE-XXXXXX"
                 value={formData.referral_code}
                 onChange={(e) => setFormData({ ...formData, referral_code: e.target.value.toUpperCase() })}
-                className="w-full text-sm p-2.5 rounded-lg border border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-sky-50 uppercase font-mono tracking-wider font-semibold"
+                className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-sky-50 uppercase font-mono tracking-wider font-semibold"
               />
               <p className="text-[11px] text-slate-500 mt-1">
                 Have a friend&apos;s invite code? Enter it to get an instant +25 points welcome bonus.
@@ -1019,14 +1067,18 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t border-slate-200">
-            <button type="button" onClick={() => setStep(2)} className="text-sm font-semibold text-slate-500 hover:text-slate-800">
+          <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="py-2.5 sm:py-1.5 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800 rounded-xl border border-slate-200 sm:border-transparent text-center"
+            >
               Back
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-lg flex items-center gap-2 disabled:opacity-50"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? 'Submitting & Syncing...' : 'Submit & Claim Points 🎉'}
             </button>
@@ -1036,57 +1088,57 @@ export default function Home() {
 
       {/* STEP 4: FINAL RESULTS & REWARDS DASHBOARD */}
       {step === 4 && results && (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
           {/* Main Success Card */}
-          <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-xl text-center space-y-4">
+          <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 sm:p-8 shadow-xl text-center space-y-4">
             <div className="inline-block p-3 bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30 mb-1">
-              <CheckCircle2 className="w-8 h-8" />
+              <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold">
+            <h2 className="text-xl sm:text-3xl font-extrabold">
               {results.isReturningUser ? `Welcome back, ${formData.first_name || 'Participant'}!` : `You're In, ${formData.first_name}!`}
             </h2>
-            <p className="text-slate-300 text-sm max-w-md mx-auto">
+            <p className="text-slate-300 text-xs sm:text-sm max-w-md mx-auto">
               {results.isReturningUser
                 ? 'Here is your active D-CoE points balance, referral earnings, and unlocked rewards.'
                 : 'Your preferred workshop dates have been logged with D-CoE. Keep earning points by referring friends!'}
             </p>
 
             <div className="pt-2 flex justify-center items-center gap-6">
-              <div className="bg-white/10 px-5 py-3 rounded-2xl border border-white/10 shadow-inner">
-                <span className="text-xs text-slate-400 block uppercase tracking-wider font-semibold">Total Points Balance</span>
-                <span className="text-3xl font-black text-amber-400">{results.totalPoints} pts</span>
+              <div className="bg-white/10 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl border border-white/10 shadow-inner">
+                <span className="text-[11px] sm:text-xs text-slate-400 block uppercase tracking-wider font-semibold">Total Points Balance</span>
+                <span className="text-2xl sm:text-3xl font-black text-amber-400">{results.totalPoints} pts</span>
               </div>
             </div>
           </div>
 
           {/* Referral Earnings & Verification Tracker */}
           {results.referralStats && (
-            <div className="bg-gradient-to-br from-sky-50 to-indigo-50/60 p-6 rounded-2xl border border-sky-200 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            <div className="bg-gradient-to-br from-sky-50 to-indigo-50/60 p-4 sm:p-6 rounded-2xl border border-sky-200 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
                     🤝
                   </div>
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">Referral Verification & Bonus Points</h3>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900">Referral Verification & Bonus Points</h3>
                     <p className="text-xs text-slate-500">Track friends who registered using your invite code</p>
                   </div>
                 </div>
-                <span className="px-3 py-1 bg-emerald-600 text-white font-bold text-xs rounded-full shadow-sm self-start sm:self-auto">
+                <span className="px-3 py-1 bg-emerald-600 text-white font-bold text-xs rounded-full shadow-sm self-start sm:self-auto shrink-0">
                   +{results.referralStats.totalReferralPoints} pts Earned from Referrals
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="bg-white p-3.5 rounded-xl border border-sky-200/80 shadow-2xs">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Friends Joined</span>
-                  <p className="text-2xl font-extrabold text-slate-900 mt-0.5">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
+                <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-sky-200/80 shadow-2xs">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wide block">Friends Joined</span>
+                  <p className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
                     {results.referralStats.totalFriendsReferred}
                   </p>
                 </div>
-                <div className="bg-white p-3.5 rounded-xl border border-sky-200/80 shadow-2xs">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Referral Points Added</span>
-                  <p className="text-2xl font-extrabold text-emerald-600 mt-0.5">
+                <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-sky-200/80 shadow-2xs">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wide block">Referral Points Added</span>
+                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">
                     +{results.referralStats.totalReferralPoints} pts
                   </p>
                 </div>
@@ -1097,12 +1149,12 @@ export default function Home() {
                   <span className="text-xs font-bold text-slate-700">Verified Referrals Log:</span>
                   <div className="space-y-1.5 max-h-48 overflow-y-auto">
                     {results.referralStats.referralHistory.map((ref: any, idx: number) => (
-                      <div key={idx} className="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs shadow-2xs">
-                        <div className="flex items-center gap-2.5 font-semibold text-slate-800">
-                          <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">✓</span>
-                          <span>{ref.name} joined</span>
+                      <div key={idx} className="flex flex-wrap items-center justify-between gap-2 bg-white px-3 sm:px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs shadow-2xs">
+                        <div className="flex items-center gap-2 font-semibold text-slate-800 min-w-0">
+                          <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold shrink-0">✓</span>
+                          <span className="truncate">{ref.name} joined</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <span className="text-[11px] text-slate-400 font-medium">
                             {ref.date ? new Date(ref.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''}
                           </span>
@@ -1123,22 +1175,22 @@ export default function Home() {
           )}
 
           {/* PG Certificate Progress Mechanic */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex justify-between items-end">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex flex-wrap justify-between items-end gap-2">
               <div>
                 <span className="text-xs font-bold text-sky-600 uppercase">Academic Milestone</span>
-                <h3 className="text-lg font-bold text-slate-900">PG Certificate Journey</h3>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900">PG Certificate Journey</h3>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg">
-                {results.completedModuleCount || completedModuleCount} / 8 Modules Done
+              <span className="text-xs font-bold px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg shrink-0">
+                {results.completedModuleCount ?? completedModuleCount} / 8 Modules Done
               </span>
             </div>
 
-            <div className="grid grid-cols-8 gap-2 py-2">
+            <div className="grid grid-cols-8 gap-1.5 sm:gap-2 py-2">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
                 <div
                   key={num}
-                  className={`h-3 rounded-full transition-all ${
+                  className={`h-2.5 sm:h-3 rounded-full transition-all ${
                     num <= (results.completedModuleCount ?? completedModuleCount) ? 'bg-emerald-500' : 'bg-slate-200'
                   }`}
                   title={`Module ${num}`}
@@ -1151,21 +1203,21 @@ export default function Home() {
           </div>
 
           {/* Badges Section */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Award className="w-5 h-5 text-amber-500" />
+              <Award className="w-5 h-5 text-amber-500 shrink-0" />
               Your Unlocked Badges
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {results.badges?.map((badge: any) => (
                 <div
                   key={badge.id}
-                  className={`p-4 rounded-xl border flex items-center gap-3 ${
+                  className={`p-3.5 sm:p-4 rounded-xl border flex items-center gap-3 ${
                     badge.unlocked ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-60'
                   }`}
                 >
-                  <span className="text-2xl">{badge.icon}</span>
-                  <div>
+                  <span className="text-2xl shrink-0">{badge.icon}</span>
+                  <div className="min-w-0">
                     <h4 className="text-sm font-bold text-slate-800">{badge.title}</h4>
                     <p className="text-xs text-slate-500">{badge.description}</p>
                   </div>
@@ -1175,10 +1227,10 @@ export default function Home() {
           </div>
 
           {/* Reward Redemption Ladder */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Gift className="w-5 h-5 text-sky-600" />
+                <Gift className="w-5 h-5 text-sky-600 shrink-0" />
                 Redeem Real Perks
               </h3>
               <div className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 inline-flex items-center gap-1.5 self-start sm:self-auto">
@@ -1200,16 +1252,16 @@ export default function Home() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {REWARDS.map((reward) => {
                 const canClaim = results.totalPoints >= reward.points;
                 const claimedItem = results.claimedRewards?.find((c: any) => c.rewardId === reward.id);
                 return (
-                  <div key={reward.id} className="p-4 rounded-xl border border-slate-200 flex justify-between items-center bg-slate-50 hover:bg-white hover:border-slate-300 transition shadow-sm">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{reward.icon}</span>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-800">{reward.name}</h4>
+                  <div key={reward.id} className="p-3.5 sm:p-4 rounded-xl border border-slate-200 flex justify-between items-center gap-3 bg-slate-50 hover:bg-white hover:border-slate-300 transition shadow-sm">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                      <span className="text-2xl shrink-0">{reward.icon}</span>
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-bold text-slate-800 leading-snug">{reward.name}</h4>
                         <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                           <span className="text-xs font-semibold text-slate-500">{reward.points} points</span>
                           {reward.subtitle && (
@@ -1222,7 +1274,7 @@ export default function Home() {
                     </div>
 
                     {claimedItem ? (
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs">
                           ✓ Claimed
                         </span>
@@ -1234,7 +1286,7 @@ export default function Home() {
                       <button
                         onClick={() => handleClaimReward(reward.id)}
                         disabled={!canClaim || claimingRewardId !== null}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm ${
+                        className={`px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition shadow-sm shrink-0 ${
                           canClaim && claimingRewardId === null
                             ? 'bg-sky-600 hover:bg-sky-700 text-white active:scale-95'
                             : 'bg-slate-200 text-slate-400 cursor-not-allowed'
@@ -1259,13 +1311,13 @@ export default function Home() {
             const shareMessage = `Hey! I just submitted my preferred workshop dates at IISc D-CoE and earned points. Use my invite code ${results.referralCode} to get a +25 pts welcome bonus: ${activeReferralUrl}`;
 
             return (
-              <div className="bg-sky-50 p-6 rounded-2xl border border-sky-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-sky-900 flex items-center gap-2">
-                    <Share2 className="w-5 h-5 text-sky-600" />
-                    Invite Your Community & Earn +25 Points
+              <div className="bg-sky-50 p-4 sm:p-6 rounded-2xl border border-sky-200 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm sm:text-base font-bold text-sky-900 flex items-center gap-2">
+                    <Share2 className="w-5 h-5 text-sky-600 shrink-0" />
+                    <span>Invite Your Community & Earn +25 Points</span>
                   </h3>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300 shrink-0">
                     {results.referralCode}
                   </span>
                 </div>
@@ -1274,11 +1326,11 @@ export default function Home() {
                 </p>
 
                 <div className="flex flex-col gap-3">
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       readOnly
                       value={activeReferralUrl}
-                      className="flex-1 text-xs p-2.5 rounded-lg border border-sky-300 bg-white text-slate-700 font-medium"
+                      className="flex-1 text-xs p-2.5 rounded-lg border border-sky-300 bg-white text-slate-700 font-medium min-w-0"
                     />
                     <button
                       onClick={() => {
@@ -1287,7 +1339,7 @@ export default function Home() {
                           setTimeout(() => setCopiedLink(false), 2000);
                         }).catch(() => {});
                       }}
-                      className="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5 transition active:scale-95 shrink-0"
+                      className="w-full sm:w-auto px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0"
                     >
                       {copiedLink ? (
                         <>
@@ -1302,7 +1354,7 @@ export default function Home() {
                       )}
                     </button>
                   </div>
-                  <div className="flex gap-2 items-center mt-2">
+                  <div className="flex flex-wrap gap-2.5 items-center mt-1">
                     <span className="text-xs text-sky-700 font-semibold">Share via:</span>
                     <a
                       href={`https://wa.me/?text=${encodeURIComponent(shareMessage)}`}
@@ -1350,7 +1402,7 @@ export default function Home() {
                 setClaimMessage('');
                 setClaimError('');
               }}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition"
+              className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition py-2 px-4"
             >
               ← Back to Start
             </button>

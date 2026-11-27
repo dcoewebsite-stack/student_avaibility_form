@@ -97,6 +97,18 @@ function renderSourceBadge(source?: string) {
       </span>
     );
   }
+  if (s === 'others' || s.startsWith('others:')) {
+    const detail = source && source.includes(':') ? source.slice(source.indexOf(':') + 1).trim() : '';
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200 shadow-2xs max-w-[200px] truncate"
+        title={detail ? `Others: ${detail}` : 'Others'}
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-violet-500 shrink-0"></span>
+        <span className="truncate">{detail ? `Others (${detail})` : 'Others'}</span>
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-50 text-slate-600 border border-slate-200">
       {source || 'N/A'}
@@ -201,6 +213,7 @@ export default function AdminDashboardPage() {
         st.name?.toLowerCase().includes(q) ||
         st.email?.toLowerCase().includes(q) ||
         st.organization?.toLowerCase().includes(q) ||
+        st.referralSource?.toLowerCase().includes(q) ||
         (st.preferredDate && st.preferredDate.includes(searchQuery));
 
       const matchesBatch =
@@ -219,6 +232,7 @@ export default function AdminDashboardPage() {
         r.full_name?.toLowerCase().includes(q) ||
         r.email?.toLowerCase().includes(q) ||
         r.organization?.toLowerCase().includes(q) ||
+        r.heard_from?.toLowerCase().includes(q) ||
         r.already_done_modules?.toLowerCase().includes(q) ||
         r.interested_modules_and_dates?.toLowerCase().includes(q)
     );
@@ -313,24 +327,24 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50/40 via-[#f8fafc] to-slate-100/90 text-slate-900 flex flex-col pb-20">
+    <div className="min-h-screen bg-gradient-to-b from-sky-50/40 via-[#f8fafc] to-slate-100/90 text-slate-900 flex flex-col pb-16 sm:pb-20">
       {/* Top Header Floating Card */}
-      <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-8">
-        <header className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-sky-600 via-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-sky-500/20">
+      <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 pt-4 sm:pt-8">
+        <header className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] p-4 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-sky-600 via-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-base sm:text-lg shadow-md shadow-sky-500/20 shrink-0">
               D
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                   Preferred Module Dates
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs shrink-0">
                   Admin
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5 font-medium flex items-center gap-1.5">
+              <p className="text-xs text-slate-500 mt-0.5 font-medium flex flex-wrap items-center gap-1.5">
                 <span>IISc Design Centre of Excellence</span>
                 <span className="inline-block w-1 h-1 rounded-full bg-slate-300" />
                 <span className="text-emerald-600 flex items-center gap-1 font-semibold">
@@ -341,84 +355,87 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-end sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
             {/* View Mode Toggle Pill */}
-            <div className="bg-slate-100/90 p-1 rounded-xl flex items-center border border-slate-200">
+            <div className="bg-slate-100/90 p-1 rounded-xl flex items-center border border-slate-200 flex-1 sm:flex-initial">
               <button
                 onClick={() => setActiveTab('modules')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                className={`flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'modules'
                     ? 'bg-sky-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 shrink-0" />
                 8 Modules
               </button>
               <button
                 onClick={() => setActiveTab('master')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                className={`flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'master'
                     ? 'bg-sky-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
                 Master Sheet
               </button>
             </div>
 
-            <button
-              onClick={fetchData}
-              disabled={refreshing}
-              className="p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 shadow-sm transition active:scale-95"
-              title="Refresh Live Data"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-sky-600' : ''}`} />
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={fetchData}
+                disabled={refreshing}
+                className="p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 shadow-sm transition active:scale-95"
+                title="Refresh Live Data"
+                aria-label="Refresh Live Data"
+              >
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-sky-600' : ''}`} />
+              </button>
 
-            <Link
-              href="/"
-              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm text-xs font-bold transition flex items-center gap-1.5 hover:text-sky-600"
-            >
-              View Form
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-            </Link>
+              <Link
+                href="/"
+                className="px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm text-xs font-bold transition flex items-center gap-1.5 hover:text-sky-600 whitespace-nowrap"
+              >
+                View Form
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+              </Link>
+            </div>
           </div>
         </header>
       </div>
 
       {/* Main Content Area */}
-      <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-6 flex-1 flex flex-col gap-6">
+      <main className="max-w-5xl mx-auto w-full px-3 sm:px-6 pt-5 sm:pt-6 flex-1 flex flex-col gap-5 sm:gap-6">
         {/* KPI Metrics Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-4 transition hover:shadow-md">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-sky-50 to-sky-100/80 border border-sky-200 flex items-center justify-center text-sky-600 shadow-xs">
-              <Users className="w-6 h-6" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-3.5 sm:gap-4 transition hover:shadow-md">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-sky-50 to-sky-100/80 border border-sky-200 flex items-center justify-center text-sky-600 shadow-xs shrink-0">
+              <Users className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Registered Students</p>
-              <p className="text-2xl font-extrabold text-slate-900 mt-0.5">{stats.totalStudents}</p>
+              <p className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">{stats.totalStudents}</p>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-4 transition hover:shadow-md">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-50 to-emerald-100/80 border border-emerald-200 flex items-center justify-center text-emerald-600 shadow-xs">
-              <Calendar className="w-6 h-6" />
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-3.5 sm:gap-4 transition hover:shadow-md">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-emerald-50 to-emerald-100/80 border border-emerald-200 flex items-center justify-center text-emerald-600 shadow-xs shrink-0">
+              <Calendar className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Module Date Choices</p>
-              <p className="text-2xl font-extrabold text-slate-900 mt-0.5">{stats.totalModulePreferences}</p>
+              <p className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">{stats.totalModulePreferences}</p>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-4 transition hover:shadow-md">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-50 to-amber-100/80 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs">
-              <Award className="w-6 h-6" />
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-3.5 sm:gap-4 transition hover:shadow-md">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-amber-50 to-amber-100/80 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs shrink-0">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Reward Qualified (≥125 pts)</p>
-              <p className="text-2xl font-extrabold text-slate-900 mt-0.5">{stats.eligibleCount}</p>
+              <p className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">{stats.eligibleCount}</p>
             </div>
           </div>
         </div>
@@ -427,12 +444,12 @@ export default function AdminDashboardPage() {
           <div className="space-y-6">
             {/* Step 1: 8 Modules Grid (Spacious 2-Column Layout matching Form!) */}
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-3.5">
                 <div>
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Step 1 of 8 Modules
                   </span>
-                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                     Build Your Product & Innovation Path
                   </h2>
                 </div>
@@ -442,7 +459,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* 2-Column Grid — Roomy, readable, identical to form */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                 {modules.map((mod) => {
                   const isSelected = mod.id === selectedModuleId;
                   return (
@@ -452,13 +469,13 @@ export default function AdminDashboardPage() {
                         setSelectedModuleId(mod.id);
                         setSelectedBatchFilter('all');
                       }}
-                      className={`p-5 rounded-2xl border transition-all cursor-pointer relative group ${
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer relative group ${
                         isSelected
                           ? 'bg-gradient-to-br from-sky-50/90 via-white to-sky-50/40 border-sky-500 shadow-md ring-2 ring-sky-500/20'
                           : 'bg-white hover:bg-slate-50/60 border-slate-200 hover:border-slate-300 shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                       }`}
                     >
-                      <div className="flex justify-between items-start mb-2.5">
+                      <div className="flex justify-between items-start gap-2 mb-2.5">
                         <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/60 shadow-2xs">
                           Module #{mod.id}
                         </span>
@@ -473,7 +490,7 @@ export default function AdminDashboardPage() {
                         </span>
                       </div>
 
-                      <h3 className="font-bold text-slate-900 text-base group-hover:text-sky-700 transition">
+                      <h3 className="font-bold text-slate-900 text-sm sm:text-base group-hover:text-sky-700 transition">
                         {mod.title}
                       </h3>
                       <p className="text-xs text-slate-500 mt-1 leading-relaxed">{mod.desc}</p>
@@ -486,7 +503,7 @@ export default function AdminDashboardPage() {
                         >
                           {isSelected ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4 text-sky-600" />
+                              <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
                               Viewing Date Preferences
                             </>
                           ) : (
@@ -494,7 +511,7 @@ export default function AdminDashboardPage() {
                           )}
                         </span>
                         <ChevronRight
-                          className={`w-4 h-4 transition-transform ${
+                          className={`w-4 h-4 transition-transform shrink-0 ${
                             isSelected ? 'text-sky-600 translate-x-1' : 'text-slate-400 group-hover:translate-x-1'
                           }`}
                         />
@@ -507,11 +524,11 @@ export default function AdminDashboardPage() {
 
             {/* Step 2: Selected Module Student Preferred Dates Panel */}
             {selectedModule && (
-              <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] space-y-6">
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] space-y-5 sm:space-y-6">
                 {/* Header */}
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-200">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 sm:pb-5 border-b border-slate-200">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold border border-sky-200">
                         Module #{selectedModule.id} Selected
                       </span>
@@ -519,29 +536,29 @@ export default function AdminDashboardPage() {
                         • {selectedModule.totalStudents} total student preferences
                       </span>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tracking-tight">
+                    <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1.5 tracking-tight">
                       {selectedModule.title}
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">{selectedModule.desc}</p>
                   </div>
 
                   {/* Search & Export Buttons */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+                    <div className="relative w-full sm:w-auto">
                       <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
-                        placeholder="Search student name..."
+                        placeholder="Search name, email, org, source..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-50/70 border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 w-52 sm:w-56 transition shadow-2xs font-medium"
+                        className="pl-9 pr-3 py-2 sm:py-1.5 text-sm sm:text-xs rounded-xl bg-slate-50/70 border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 w-full sm:w-56 transition shadow-2xs font-medium"
                       />
                     </div>
 
                     <button
                       onClick={handleExportCSV}
                       disabled={filteredStudents.length === 0}
-                      className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold shadow-2xs transition flex items-center gap-1.5 disabled:opacity-50 active:scale-95"
+                      className="w-full sm:w-auto justify-center px-3.5 py-2 sm:py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold shadow-2xs transition flex items-center gap-1.5 disabled:opacity-50 active:scale-95 shrink-0"
                     >
                       <Download className="w-3.5 h-3.5 text-slate-500" />
                       Export CSV
@@ -553,7 +570,7 @@ export default function AdminDashboardPage() {
                 {selectedModule.dateGroups && selectedModule.dateGroups.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5">
-                      <Filter className="w-3.5 h-3.5 text-slate-400" />
+                      <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         Filter by 5-Day Monday Workshop Batch:
                       </span>
@@ -574,7 +591,7 @@ export default function AdminDashboardPage() {
                         <button
                           key={group.date}
                           onClick={() => setSelectedBatchFilter(group.date)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-2xs ${
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-2xs text-left ${
                             selectedBatchFilter === group.date
                               ? 'bg-sky-600 text-white shadow-sm'
                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
@@ -582,7 +599,7 @@ export default function AdminDashboardPage() {
                         >
                           <span>{formatBatchDate(group.date)}</span>
                           <span
-                            className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                            className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold shrink-0 ${
                               selectedBatchFilter === group.date
                                 ? 'bg-white/20 text-white'
                                 : 'bg-slate-200 text-slate-700'
@@ -596,9 +613,9 @@ export default function AdminDashboardPage() {
                   </div>
                 )}
 
-                {/* The Core Table: Student Name & Preferred Date */}
+                {/* The Core Table / Cards: Student Name & Preferred Date */}
                 {filteredStudents.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+                  <div className="text-center py-12 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 px-4">
                     <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
                     <p className="text-sm font-bold text-slate-700">No student preferences found</p>
                     <p className="text-xs text-slate-500 mt-1">
@@ -608,102 +625,161 @@ export default function AdminDashboardPage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-2xs">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
-                        <tr>
-                          <th className="py-3 px-4 w-12 text-center text-slate-400">#</th>
-                          <th className="py-3 px-4 font-bold text-slate-900">Student Name</th>
-                          <th className="py-3 px-4 font-bold text-sky-800">Preferred Date (1st Choice)</th>
-                          <th className="py-3 px-4 text-slate-500">Alternative Date (2nd Choice)</th>
-                          <th className="py-3 px-4 text-slate-500">Attendance Mode</th>
-                          <th className="py-3 px-4 font-bold text-indigo-700">Heard From</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-150">
-                        {filteredStudents.map((student, idx) => (
-                          <tr key={student.userId + idx} className="hover:bg-sky-50/30 transition">
-                            <td className="py-3.5 px-4 text-center text-slate-400 font-mono font-medium">
-                              {idx + 1}
-                            </td>
-                            <td className="py-3.5 px-4 font-semibold text-slate-900 flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center text-xs font-extrabold uppercase shadow-xs">
+                  <>
+                    {/* Mobile Cards View */}
+                    <div className="md:hidden space-y-3">
+                      {filteredStudents.map((student, idx) => (
+                        <div key={student.userId + idx} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center text-xs font-extrabold uppercase shadow-xs shrink-0">
                                 {student.name ? student.name.charAt(0) : '?'}
                               </div>
-                              <div>
-                                <span className="text-sm font-bold text-slate-900">{student.name}</span>
+                              <div className="min-w-0">
+                                <span className="text-sm font-bold text-slate-900 block truncate">{student.name}</span>
                                 {student.organization && (
-                                  <span className="block text-[11px] text-slate-500 font-medium">
+                                  <span className="block text-[11px] text-slate-500 font-medium truncate">
                                     {student.organization}
                                   </span>
                                 )}
                               </div>
-                            </td>
-                            <td className="py-3.5 px-4 font-medium">
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs shadow-2xs">
-                                <Calendar className="w-3.5 h-3.5 text-sky-600" />
+                            </div>
+                            <span className="text-[11px] font-mono text-slate-400 shrink-0">#{idx + 1}</span>
+                          </div>
+
+                          <div className="space-y-1.5 text-xs">
+                            <div className="p-2 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 font-semibold flex items-start gap-1.5">
+                              <Calendar className="w-3.5 h-3.5 text-sky-600 shrink-0 mt-0.5" />
+                              <div>
+                                <span className="text-[10px] uppercase tracking-wider text-sky-600 block font-bold">1st Choice</span>
                                 <span>{formatBatchDate(student.preferredDate)}</span>
                               </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-slate-600">
-                              {student.alternativeDate ? (
-                                <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                                  <Clock className="w-3 h-3 text-slate-400" />
+                            </div>
+                            {student.alternativeDate && (
+                              <div className="p-2 rounded-lg bg-white text-slate-700 border border-slate-200 flex items-start gap-1.5">
+                                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                <div>
+                                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-bold">2nd Choice</span>
                                   <span>{formatBatchDate(student.alternativeDate)}</span>
                                 </div>
-                              ) : (
-                                <span className="text-slate-400 italic">None</span>
-                              )}
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                                  student.attendancePreference === 'in-person'
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                    : 'bg-blue-50 text-blue-700 border border-blue-200'
-                                }`}
-                              >
-                                {student.attendancePreference === 'in-person' ? '🏛️ In-Person' : '💻 Online'}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              {renderSourceBadge(student.referralSource)}
-                            </td>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                student.attendancePreference === 'in-person'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-blue-50 text-blue-700 border border-blue-200'
+                              }`}
+                            >
+                              {student.attendancePreference === 'in-person' ? '🏛️ In-Person' : '💻 Online'}
+                            </span>
+                            {renderSourceBadge(student.referralSource)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Tablet / Laptop Table View */}
+                    <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 shadow-2xs">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
+                          <tr>
+                            <th className="py-3 px-4 w-12 text-center text-slate-400">#</th>
+                            <th className="py-3 px-4 font-bold text-slate-900">Student Name</th>
+                            <th className="py-3 px-4 font-bold text-sky-800">Preferred Date (1st Choice)</th>
+                            <th className="py-3 px-4 text-slate-500">Alternative Date (2nd Choice)</th>
+                            <th className="py-3 px-4 text-slate-500">Attendance Mode</th>
+                            <th className="py-3 px-4 font-bold text-indigo-700">Heard From</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody className="divide-y divide-slate-150">
+                          {filteredStudents.map((student, idx) => (
+                            <tr key={student.userId + idx} className="hover:bg-sky-50/30 transition">
+                              <td className="py-3.5 px-4 text-center text-slate-400 font-mono font-medium">
+                                {idx + 1}
+                              </td>
+                              <td className="py-3.5 px-4 font-semibold text-slate-900 flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center text-xs font-extrabold uppercase shadow-xs shrink-0">
+                                  {student.name ? student.name.charAt(0) : '?'}
+                                </div>
+                                <div>
+                                  <span className="text-sm font-bold text-slate-900">{student.name}</span>
+                                  {student.organization && (
+                                    <span className="block text-[11px] text-slate-500 font-medium">
+                                      {student.organization}
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 font-medium">
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs shadow-2xs">
+                                  <Calendar className="w-3.5 h-3.5 text-sky-600" />
+                                  <span>{formatBatchDate(student.preferredDate)}</span>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-slate-600">
+                                {student.alternativeDate ? (
+                                  <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+                                    <Clock className="w-3 h-3 text-slate-400" />
+                                    <span>{formatBatchDate(student.alternativeDate)}</span>
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-400 italic">None</span>
+                                )}
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <span
+                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                    student.attendancePreference === 'in-person'
+                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      : 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  }`}
+                                >
+                                  {student.attendancePreference === 'in-person' ? '🏛️ In-Person' : '💻 Online'}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                {renderSourceBadge(student.referralSource)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
               </div>
             )}
           </div>
         ) : (
           /* Master Sheet View in Elevated Light Theme */
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-slate-200">
               <div>
-                <h2 className="text-xl font-bold text-slate-900 tracking-tight">Master Registrations Table</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Master Registrations Table</h2>
                 <p className="text-xs text-slate-500 font-medium">
                   Direct live view of <code className="text-sky-700 font-semibold">v_master_registrations</code> from Neon DB
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+                <div className="relative w-full sm:w-auto">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search student, email, module..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-50/70 border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 w-64 shadow-2xs font-medium"
+                    className="pl-9 pr-3 py-2 sm:py-1.5 text-sm sm:text-xs rounded-xl bg-slate-50/70 border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 w-full sm:w-64 shadow-2xs font-medium"
                   />
                 </div>
                 <button
                   onClick={handleExportMasterCSV}
                   disabled={filteredMasterList.length === 0}
-                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold shadow-2xs transition flex items-center gap-1.5 disabled:opacity-50 active:scale-95"
+                  className="w-full sm:w-auto justify-center px-3.5 py-2 sm:py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold shadow-2xs transition flex items-center gap-1.5 disabled:opacity-50 active:scale-95 shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-slate-500" />
                   Export Master CSV
@@ -711,7 +787,66 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-200 max-h-[550px] overflow-y-auto shadow-2xs">
+            {/* Mobile Cards View for Master List */}
+            <div className="md:hidden space-y-3">
+              {filteredMasterList.length === 0 ? (
+                <div className="text-center py-10 border border-dashed border-slate-200 rounded-xl bg-slate-50/50 text-xs text-slate-500">
+                  No registrations match your search.
+                </div>
+              ) : (
+                filteredMasterList.map((item, idx) => (
+                  <div key={item.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-sm font-bold text-slate-900 block truncate">{item.full_name}</span>
+                        <span className="text-[11px] text-slate-500 font-mono block truncate">{item.email}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-extrabold border border-amber-200 text-[11px]">
+                          {item.total_points} pts
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-400">#{idx + 1}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200/80">
+                      <div className="truncate"><span className="font-semibold text-slate-400">Phone:</span> {item.phone || 'N/A'}</div>
+                      <div className="truncate"><span className="font-semibold text-slate-400">City:</span> {item.city || 'N/A'}</div>
+                      <div className="col-span-2 truncate"><span className="font-semibold text-slate-400">Org:</span> {item.organization || 'N/A'}</div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {renderSourceBadge(item.heard_from)}
+                      {item.rewards_redeemed && item.rewards_redeemed !== 'None' && (
+                        <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]">
+                          🎁 {item.rewards_redeemed}
+                        </span>
+                      )}
+                    </div>
+
+                    {item.already_done_modules && item.already_done_modules !== 'None' && (
+                      <div className="text-[11px] text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200/70">
+                        <span className="font-bold">Done:</span> {item.already_done_modules}
+                      </div>
+                    )}
+
+                    {item.interested_modules_and_dates && item.interested_modules_and_dates !== 'None' && (
+                      <div className="text-[11px] text-sky-800 bg-sky-50/70 p-2 rounded-lg border border-sky-200/70 whitespace-pre-line">
+                        <span className="font-bold block mb-0.5">Interested &amp; Dates:</span>
+                        {item.interested_modules_and_dates}
+                      </div>
+                    )}
+
+                    <div className="text-[10px] text-slate-400 text-right">
+                      Submitted: {item.created_at ? new Date(item.created_at).toLocaleDateString('en-IN') : 'N/A'}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Tablet / Laptop Table View for Master List */}
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 max-h-[550px] overflow-y-auto shadow-2xs">
               <table className="w-full text-left text-xs whitespace-nowrap">
                 <thead className="bg-slate-50/90 sticky top-0 text-slate-600 font-bold border-b border-slate-200 z-10">
                   <tr>

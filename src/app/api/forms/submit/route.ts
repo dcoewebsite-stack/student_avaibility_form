@@ -4,7 +4,7 @@ import { pool } from '@/lib/db';
 import { syncLeadToZoho } from '@/lib/zoho';
 
 const VALID_MODULE_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8']);
-const VALID_HEARD_FROM = new Set(['whatsapp', 'linkedin', 'instagram']);
+const VALID_HEARD_FROM = new Set(['whatsapp', 'linkedin', 'instagram', 'others']);
 
 export async function POST(req: Request) {
   let client: PoolClient | null = null;
@@ -23,13 +23,20 @@ export async function POST(req: Request) {
       attendance_preference = 'in-person',
       referral_source,
       heard_from,
+      heard_from_other,
       module_selections = {},
       preferred_dates = {},
       referral_code,
     } = body;
 
     const rawSource = (heard_from || referral_source || 'whatsapp').toString().trim().toLowerCase();
-    const chosenSource = VALID_HEARD_FROM.has(rawSource) ? rawSource : 'whatsapp';
+    let chosenSource = VALID_HEARD_FROM.has(rawSource) ? rawSource : 'whatsapp';
+    if (chosenSource === 'others' && typeof heard_from_other === 'string') {
+      const otherDetail = heard_from_other.replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
+      if (otherDetail) {
+        chosenSource = `others: ${otherDetail}`;
+      }
+    }
     const normalizedAttendance = attendance_preference === 'online' ? 'online' : 'in-person';
 
     if (
