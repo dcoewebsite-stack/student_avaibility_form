@@ -119,19 +119,32 @@ export async function POST(req: Request) {
     );
 
     // 6. Decrement Inventory & Generate Unique Claim Code (crypto hex)
-    const claimCode = `DCOE-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-
     await client.query(
       'UPDATE rewards SET inventory = inventory - 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1',
       [rewardId]
     );
 
-    // 7. Create Claim Record
-    await client.query(
-      `INSERT INTO user_rewards (user_id, reward_id, status, claim_code, claimed_at)
-       VALUES ($1, $2, 'CLAIMED', $3, CURRENT_TIMESTAMP)`,
-      [userId, rewardId, claimCode]
-    );
+    // 7. Create Claim Record (retry on rare claim_code collision)
+    let claimCode = '';
+    for (let attempt = 0; attempt < 3; attempt++) {
+      claimCode = `DCOE-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      await client.query('SAVEPOINT claim_insert');
+      try {
+        await client.query(
+          `INSERT INTO user_rewards (user_id, reward_id, status, claim_code, claimed_at)
+           VALUES ($1, $2, 'CLAIMED', $3, CURRENT_TIMESTAMP)`,
+          [userId, rewardId, claimCode]
+        );
+        await client.query('RELEASE SAVEPOINT claim_insert');
+        break;
+      } catch (insertErr: any) {
+        await client.query('ROLLBACK TO SAVEPOINT claim_insert');
+        if (insertErr?.code === '23505' && insertErr?.constraint === 'user_rewards_claim_code_key' && attempt < 2) {
+          continue;
+        }
+        throw insertErr;
+      }
+    }
 
     // 8. Commit Transaction
     await client.query('COMMIT');

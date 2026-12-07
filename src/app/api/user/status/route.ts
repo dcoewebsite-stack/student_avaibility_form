@@ -131,12 +131,29 @@ export async function GET(req: Request) {
       }
     }
 
-    // 5. Generate referral code & link
+    // 5. Check if this user signed up using a friend's referral code
+    const referredByRes = await query(
+      `SELECT referral_code, points_awarded
+       FROM referrals
+       WHERE referred_user_id = $1
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [userId]
+    );
+    const referredBy = referredByRes.rows.length > 0
+      ? {
+          referralCode: referredByRes.rows[0].referral_code,
+          bonusPoints: referredByRes.rows[0].points_awarded || 25,
+          referrerBonusPoints: referredByRes.rows[0].points_awarded || 25,
+        }
+      : null;
+
+    // 6. Generate referral code & link
     const userReferralCode = `DCOE-${userId.toString().substring(0, 6).toUpperCase()}`;
     const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
     const proto = req.headers.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https');
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (host ? `${proto}://${host}` : 'https://dcoeiisc.com');
-    const referralUrl = `${baseUrl.replace(/\/$/, '')}?ref=${userReferralCode}`;
+    const referralUrl = `${baseUrl.replace(/\/$/, '')}/?ref=${userReferralCode}`;
 
     return NextResponse.json({
       found: true,
@@ -159,8 +176,10 @@ export async function GET(req: Request) {
         totalReferralPoints,
         referralHistory,
       },
+      referredBy,
       claimedRewards,
       completedModuleCount,
+      hasPreferredDates,
     });
   } catch (error: any) {
     console.error('User status error:', error);

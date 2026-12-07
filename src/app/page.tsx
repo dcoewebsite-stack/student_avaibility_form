@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Award, CheckCircle2, Trophy, Gift, Share2, Sparkles, Calendar, ChevronRight, User, Building, MapPin, Phone, Mail, AlertCircle, GraduationCap, X, Copy, Check, Search } from 'lucide-react';
+import { Award, CheckCircle2, Trophy, Gift, Share2, Sparkles, Calendar, ChevronRight, User, AlertCircle, GraduationCap, X, Copy, Check, Search, RefreshCw } from 'lucide-react';
+import { extractReferralCode, isValidReferralFormat } from '@/lib/referral';
 
 const MODULES = [
   { id: 1, title: 'Industry 4.0 Technologies', desc: 'IoT, AI, automation & smart systems · 5-day hands-on' },
@@ -104,37 +105,100 @@ function formatWorkshopBatch(startDateStr: string) {
   return `${monStr} — ${friStr} · 5 Days Full Workshop`;
 }
 
+const INITIAL_FORM_DATA = {
+  first_name: '',
+  last_name: '',
+  email: '',
+  phone: '',
+  organization: '',
+  designation: '',
+  city: '',
+  attendance_preference: 'in-person',
+  heard_from: 'whatsapp',
+  heard_from_other: '',
+  referral_source: 'whatsapp',
+  referral_code: '',
+};
+
 export default function Home() {
   const [step, setStep] = useState<number>(0); // 0: Intro, 1: Modules, 2: Dates, 3: Contact, 4: Results
   const [moduleSelections, setModuleSelections] = useState<Record<number, 'interested' | 'completed'>>({});
   const [preferredDates, setPreferredDates] = useState<Record<number, string[]>>({});
-  const [formData, setFormData] = useState({
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    organization: '',
-    designation: '',
-    city: '',
-    attendance_preference: 'in-person',
-    heard_from: 'whatsapp',
-    heard_from_other: '',
-    referral_source: 'whatsapp',
-    referral_code: '',
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const [referralValidation, setReferralValidation] = useState<{
+    status: 'idle' | 'checking' | 'valid' | 'invalid';
+    code: string;
+    message?: string;
+  }>({ status: 'idle', code: '' });
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
       if (ref) {
-        setFormData(prev => ({ 
-          ...prev, 
-          referral_code: ref.trim().toUpperCase(),
+        const extracted = extractReferralCode(ref);
+        setFormData((prev) => ({
+          ...prev,
+          referral_code: extracted,
         }));
       }
     }
   }, []);
+
+  // Validate referral code against server when provided
+  useEffect(() => {
+    const cleanCode = extractReferralCode(formData.referral_code);
+    if (!cleanCode) {
+      setReferralValidation({ status: 'idle', code: '' });
+      return;
+    }
+
+    if (!isValidReferralFormat(cleanCode)) {
+      setReferralValidation({
+        status: 'invalid',
+        code: cleanCode,
+        message: 'Expected format: DCOE-XXXXXX',
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setReferralValidation({ status: 'checking', code: cleanCode });
+
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ code: cleanCode });
+        if (formData.email.trim()) {
+          params.set('email', formData.email.trim().toLowerCase());
+        }
+        const res = await fetch(`/api/referral/validate?${params.toString()}`);
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+
+        if (res.ok && data.valid) {
+          setReferralValidation({
+            status: 'valid',
+            code: data.normalizedCode || cleanCode,
+          });
+        } else {
+          setReferralValidation({
+            status: 'invalid',
+            code: cleanCode,
+            message: data.reason || `Referral code "${cleanCode}" was not found.`,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setReferralValidation({ status: 'idle', code: cleanCode });
+        }
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [formData.referral_code, formData.email]);
 
   const [loading, setLoading] = useState(false);
   const [claimingRewardId, setClaimingRewardId] = useState<string | null>(null);
@@ -152,11 +216,14 @@ export default function Home() {
 
   // Points Popup State
   const [popup, setPopup] = useState<{ value: number; id: number } | null>(null);
-  const prevPointsRef = useRef<number>(10); // start bonus is 10
+  const prevPointsRef = useRef<number | null>(null);
 
-  const isValidReferralCode = (code: string) => /^DCOE-[A-F0-9]{6}$/.test(code.trim().toUpperCase());
+  const isVerifiedReferralCode =
+    Boolean(formData.referral_code) &&
+    referralValidation.status === 'valid' &&
+    referralValidation.code === extractReferralCode(formData.referral_code);
 
-  // Local Live Point Estimate
+  // Local Live Point Estimate (mirrors server-side calculation)
   const calculateLivePoints = useCallback(() => {
     let pts = 10; // Start bonus
     Object.values(moduleSelections).forEach((status) => {
@@ -171,29 +238,51 @@ export default function Home() {
       }
     });
     if (formData.attendance_preference === 'in-person') pts += 5;
-    if (formData.first_name && formData.email) pts += 10;
-    if (formData.referral_code && isValidReferralCode(formData.referral_code)) {
+    if (
+      formData.first_name.trim() &&
+      formData.email.trim() &&
+      formData.phone.trim() &&
+      formData.organization.trim() &&
+      formData.city.trim()
+    ) {
+      pts += 10;
+    }
+    if (isVerifiedReferralCode) {
       pts += 25; // Referral Welcome Bonus
     }
     return pts;
-  }, [moduleSelections, preferredDates, formData.attendance_preference, formData.first_name, formData.email, formData.referral_code]);
+  }, [
+    moduleSelections,
+    preferredDates,
+    formData.attendance_preference,
+    formData.first_name,
+    formData.email,
+    formData.phone,
+    formData.organization,
+    formData.city,
+    isVerifiedReferralCode,
+  ]);
 
   useEffect(() => {
     const currentPoints = calculateLivePoints();
+    if (prevPointsRef.current === null) {
+      prevPointsRef.current = currentPoints;
+      return;
+    }
     const diff = currentPoints - prevPointsRef.current;
-    if (diff !== 0 && step !== 4 && !results) {
+    prevPointsRef.current = currentPoints;
+    if (diff !== 0 && step > 0 && step < 4 && !results) {
       setPopup({ value: diff, id: Date.now() });
       const timer = setTimeout(() => setPopup(null), 1600);
-      prevPointsRef.current = currentPoints;
       return () => clearTimeout(timer);
     }
-    prevPointsRef.current = currentPoints;
   }, [calculateLivePoints, step, results]);
 
   const handleModuleToggle = (id: number, status: 'interested' | 'completed') => {
+    const isUntoggling = moduleSelections[id] === status;
     setModuleSelections((prev) => {
       const next = { ...prev };
-      if (next[id] === status) {
+      if (prev[id] === status) {
         delete next[id];
       } else {
         next[id] = status;
@@ -202,7 +291,7 @@ export default function Home() {
     });
     // Clean up dates if module is untoggled or marked as already done
     setPreferredDates((prev) => {
-      if (prev[id] && (moduleSelections[id] === status || status === 'completed')) {
+      if (prev[id] && (isUntoggling || status === 'completed')) {
         const next = { ...prev };
         delete next[id];
         return next;
@@ -301,13 +390,14 @@ export default function Home() {
           referralCode: data.referralStats.referralCode,
           referralUrl: data.referralStats.referralUrl,
           referralStats: data.referralStats,
+          referredBy: data.referredBy || null,
           claimedRewards: data.claimedRewards || [],
           completedModuleCount: data.completedModuleCount,
           isReturningUser: true,
           pointBreakdown: [],
           badges: [
             { id: 'explorer', title: 'Explorer', description: 'You started building your D-CoE learning path.', icon: '🧭', unlocked: true },
-            { id: 'pathfinder', title: 'Pathfinder', description: 'You told D-CoE when your learning journey could begin.', icon: '🎯', unlocked: true },
+            { id: 'pathfinder', title: 'Pathfinder', description: 'You told D-CoE when your learning journey could begin.', icon: '🎯', unlocked: Boolean(data.hasPreferredDates) },
             { id: 'community_builder', title: 'Community Builder', description: 'Refer a friend to unlock this badge.', icon: '🤝', unlocked: data.referralStats.totalFriendsReferred > 0 },
           ],
         });
@@ -516,10 +606,17 @@ export default function Home() {
             </p>
           </div>
 
-          {formData.referral_code && formData.referral_code.trim().toUpperCase().startsWith('DCOE-') && (
+          {isVerifiedReferralCode && (
             <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-emerald-50 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-200 mx-auto max-w-full">
               <span>🎉</span>
-              <span>Referral Applied ({formData.referral_code.trim().toUpperCase()}) — +25 Points Bonus Active!</span>
+              <span>Referral Applied ({referralValidation.code}) — +25 Points for You &amp; +25 Points for Your Friend!</span>
+            </div>
+          )}
+
+          {formData.referral_code && referralValidation.status === 'invalid' && (
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-amber-50 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-full border border-amber-200 mx-auto max-w-full">
+              <span>⚠️</span>
+              <span>{referralValidation.message || 'Referral code is invalid or expired.'}</span>
             </div>
           )}
 
@@ -1048,9 +1145,19 @@ export default function Home() {
                 <label className="text-xs font-semibold text-sky-700 flex items-center gap-1">
                   <Share2 className="w-3.5 h-3.5 shrink-0"/> Referral Code (Optional)
                 </label>
-                {formData.referral_code && isValidReferralCode(formData.referral_code) && (
+                {referralValidation.status === 'checking' && (
+                  <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                    Verifying code...
+                  </span>
+                )}
+                {isVerifiedReferralCode && (
                   <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
-                    ✓ +25 pts bonus active
+                    ✓ Verified — +25 pts for you &amp; +25 pts for your friend
+                  </span>
+                )}
+                {formData.referral_code.trim() !== '' && referralValidation.status === 'invalid' && (
+                  <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                    {referralValidation.message || 'Referral code not found'}
                   </span>
                 )}
               </div>
@@ -1058,11 +1165,19 @@ export default function Home() {
                 type="text"
                 placeholder="DCOE-XXXXXX"
                 value={formData.referral_code}
-                onChange={(e) => setFormData({ ...formData, referral_code: e.target.value.toUpperCase() })}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const normalized =
+                    raw.includes('http') || raw.includes('?ref=')
+                      ? extractReferralCode(raw)
+                      : raw.toUpperCase();
+                  setFormData({ ...formData, referral_code: normalized });
+                  if (submitError) setSubmitError(null);
+                }}
                 className="w-full text-base sm:text-sm p-2.5 rounded-lg border border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-sky-50 uppercase font-mono tracking-wider font-semibold"
               />
               <p className="text-[11px] text-slate-500 mt-1">
-                Have a friend&apos;s invite code? Enter it to get an instant +25 points welcome bonus.
+                Have a friend&apos;s invite code? Enter it so both you and your friend earn <strong>+25 bonus points</strong> on submission.
               </p>
             </div>
           </div>
@@ -1109,7 +1224,39 @@ export default function Home() {
                 <span className="text-2xl sm:text-3xl font-black text-amber-400">{results.totalPoints} pts</span>
               </div>
             </div>
+
+            {results.referredBy && (
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-3.5 py-2 rounded-xl text-xs font-semibold">
+                <span>🎉</span>
+                <span>
+                  Referral Applied ({results.referredBy.referralCode}): You earned <strong>+{results.referredBy.bonusPoints} pts</strong> and your friend earned <strong>+{results.referredBy.referrerBonusPoints} pts</strong>!
+                </span>
+              </div>
+            )}
           </div>
+
+          {/* Itemized Points Breakdown for New Submission */}
+          {results.pointBreakdown && results.pointBreakdown.length > 0 && (
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>Points Earned Breakdown</span>
+                </h3>
+                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  +{results.pointsEarned} pts Total
+                </span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {results.pointBreakdown.map((item: { reason: string; points: number }, idx: number) => (
+                  <div key={idx} className="py-2 flex items-center justify-between gap-3 text-xs">
+                    <span className="text-slate-700 font-medium">{item.reason}</span>
+                    <span className="font-bold text-emerald-700 shrink-0">+{item.points} pts</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Referral Earnings & Verification Tracker */}
           {results.referralStats && (
@@ -1120,13 +1267,27 @@ export default function Home() {
                     🤝
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900">Referral Verification & Bonus Points</h3>
-                    <p className="text-xs text-slate-500">Track friends who registered using your invite code</p>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900">Referral Verification &amp; Bonus Points</h3>
+                    <p className="text-xs text-slate-500">Track friends who registered using your invite code (+25 pts each)</p>
                   </div>
                 </div>
-                <span className="px-3 py-1 bg-emerald-600 text-white font-bold text-xs rounded-full shadow-sm self-start sm:self-auto shrink-0">
-                  +{results.referralStats.totalReferralPoints} pts Earned from Referrals
-                </span>
+                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                  <span className="px-3 py-1 bg-emerald-600 text-white font-bold text-xs rounded-full shadow-sm">
+                    +{results.referralStats.totalReferralPoints} pts Earned from Referrals
+                  </span>
+                  {formData.email && (
+                    <button
+                      type="button"
+                      onClick={() => handleLookupUser(formData.email)}
+                      disabled={lookupLoading}
+                      className="p-1.5 rounded-full bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-2xs transition disabled:opacity-50"
+                      title="Refresh points and referral status"
+                      aria-label="Refresh points and referral status"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${lookupLoading ? 'animate-spin' : ''}`} />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
@@ -1305,24 +1466,24 @@ export default function Home() {
           {(() => {
             const activeReferralUrl =
               (typeof window !== 'undefined' && results.referralCode)
-                ? `${window.location.origin}?ref=${results.referralCode}`
+                ? `${window.location.origin}/?ref=${results.referralCode}`
                 : (results.referralUrl || '');
 
-            const shareMessage = `Hey! I just submitted my preferred workshop dates at IISc D-CoE and earned points. Use my invite code ${results.referralCode} to get a +25 pts welcome bonus: ${activeReferralUrl}`;
+            const shareMessage = `Hey! I just submitted my preferred workshop dates at IISc D-CoE and earned points. Use my invite code ${results.referralCode} so you get a +25 pts welcome bonus (and I get +25 pts too!): ${activeReferralUrl}`;
 
             return (
               <div className="bg-sky-50 p-4 sm:p-6 rounded-2xl border border-sky-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm sm:text-base font-bold text-sky-900 flex items-center gap-2">
                     <Share2 className="w-5 h-5 text-sky-600 shrink-0" />
-                    <span>Invite Your Community & Earn +25 Points</span>
+                    <span>Invite Your Friends — Both Get +25 Points</span>
                   </h3>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300 shrink-0">
                     {results.referralCode}
                   </span>
                 </div>
                 <p className="text-xs text-sky-700">
-                  Share your unique referral link with friends. Earn <strong>+25 points</strong> every time someone submits using your code!
+                  Share your unique referral link with friends. Your friend gets <strong>+25 pts</strong> welcome bonus and you earn <strong>+25 pts</strong> when they register!
                 </p>
 
                 <div className="flex flex-col gap-3">
@@ -1396,8 +1557,19 @@ export default function Home() {
             <button
               type="button"
               onClick={() => {
+                const urlRef =
+                  typeof window !== 'undefined'
+                    ? extractReferralCode(new URLSearchParams(window.location.search).get('ref'))
+                    : '';
+                prevPointsRef.current = null;
                 setStep(0);
                 setResults(null);
+                setModuleSelections({});
+                setPreferredDates({});
+                setFormData({
+                  ...INITIAL_FORM_DATA,
+                  referral_code: urlRef,
+                });
                 setSubmitError(null);
                 setClaimMessage('');
                 setClaimError('');

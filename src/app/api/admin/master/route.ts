@@ -1,9 +1,17 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import {
+  isAdminRequestAuthenticated,
+  unauthorizedAdminResponse,
+} from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!isAdminRequestAuthenticated(request)) {
+    return unauthorizedAdminResponse();
+  }
+
   try {
     const res = await query(`
       SELECT 

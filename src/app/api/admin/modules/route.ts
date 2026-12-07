@@ -1,5 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import {
+  isAdminRequestAuthenticated,
+  unauthorizedAdminResponse,
+} from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +18,11 @@ const MODULES_CONFIG = [
   { id: 8, title: 'Business Development & Entrepreneurship', desc: 'From idea to venture · 5-day hands-on', icon: 'TrendingUp' },
 ];
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!isAdminRequestAuthenticated(request)) {
+    return unauthorizedAdminResponse();
+  }
+
   try {
     // 1. Fetch all student preferences from our view
     const prefsRes = await query(`

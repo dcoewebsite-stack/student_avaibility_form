@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 import type { PoolClient } from 'pg';
 import { pool } from '@/lib/db';
 import { syncLeadToZoho } from '@/lib/zoho';
+import { extractReferralCode, isValidReferralFormat } from '@/lib/referral';
 
 const VALID_MODULE_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8']);
 const VALID_HEARD_FROM = new Set(['whatsapp', 'linkedin', 'instagram', 'others']);
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
   let client: PoolClient | null = null;
@@ -53,6 +55,12 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid email address.' },
+        { status: 400 }
+      );
+    }
 
     // Sanitize module_selections & preferred_dates (exploit-proof & consistent with UI)
     const sanitizedSelections: Record<string, 'interested' | 'completed'> = {};
@@ -85,6 +93,10 @@ export async function POST(req: Request) {
 
     client = await pool.connect();
 
+    // Begin Isolated Transaction before uniqueness & referral verification
+    await client.query('BEGIN');
+    inTransaction = true;
+
     // 1. Strict 1-submission-per-email check
     const existingUser = await client.query(
       `SELECT id, first_name, total_points FROM profiles WHERE LOWER(TRIM(email)) = $1`,
@@ -92,6 +104,8 @@ export async function POST(req: Request) {
     );
 
     if (existingUser.rows && existingUser.rows.length > 0) {
+      await client.query('ROLLBACK');
+      inTransaction = false;
       return NextResponse.json(
         {
           error: `The email "${normalizedEmail}" has already submitted this form and claimed points (${existingUser.rows[0].total_points} pts). Submissions are strictly limited to 1 per participant.`,
@@ -103,10 +117,12 @@ export async function POST(req: Request) {
     }
 
     // 2. Verify referral code against registered profiles if provided
-    const cleanReferralCode = typeof referral_code === 'string' ? referral_code.trim().toUpperCase() : '';
+    const cleanReferralCode = extractReferralCode(referral_code);
     let referrerId: string | null = null;
     if (cleanReferralCode) {
-      if (!/^DCOE-[A-F0-9]{6}$/.test(cleanReferralCode)) {
+      if (!isValidReferralFormat(cleanReferralCode)) {
+        await client.query('ROLLBACK');
+        inTransaction = false;
         return NextResponse.json(
           { error: `Invalid referral code format "${cleanReferralCode}". Expected format: DCOE-XXXXXX (or leave it blank).` },
           { status: 400 }
@@ -115,13 +131,28 @@ export async function POST(req: Request) {
 
       const referrerIdPrefix = cleanReferralCode.substring(5).toLowerCase();
       const refLookup = await client.query(
-        `SELECT id FROM profiles WHERE substring(id::text, 1, 6) = $1 AND LOWER(TRIM(email)) != $2 LIMIT 1`,
-        [referrerIdPrefix, normalizedEmail]
+        `SELECT id, LOWER(TRIM(email)) AS email
+         FROM profiles
+         WHERE substring(id::text, 1, 6) = $1
+         ORDER BY created_at ASC
+         LIMIT 1`,
+        [referrerIdPrefix]
       );
 
       if (refLookup.rows.length === 0) {
+        await client.query('ROLLBACK');
+        inTransaction = false;
         return NextResponse.json(
           { error: `Referral code "${cleanReferralCode}" was not found. Please double-check the code or leave the field blank.` },
+          { status: 400 }
+        );
+      }
+
+      if (refLookup.rows[0].email === normalizedEmail) {
+        await client.query('ROLLBACK');
+        inTransaction = false;
+        return NextResponse.json(
+          { error: 'You cannot use your own referral code.' },
           { status: 400 }
         );
       }
@@ -180,9 +211,7 @@ export async function POST(req: Request) {
       pointBreakdown.push({ reason: `Referral Welcome Bonus (${cleanReferralCode})`, points: 25 });
     }
 
-    // 4. Begin Isolated Transaction
-    await client.query('BEGIN');
-    inTransaction = true;
+    // 4. Insert Profile & Related Ledger Records Inside Transaction
 
     // 4.1 Insert Profile
     const userResult = await client.query(
@@ -299,7 +328,7 @@ export async function POST(req: Request) {
     const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
     const proto = req.headers.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https');
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (host ? `${proto}://${host}` : 'https://dcoeiisc.com');
-    const referralUrl = `${baseUrl.replace(/\/$/, '')}?ref=${userReferralCode}`;
+    const referralUrl = `${baseUrl.replace(/\/$/, '')}/?ref=${userReferralCode}`;
 
     return NextResponse.json({
       success: true,
@@ -310,6 +339,20 @@ export async function POST(req: Request) {
       badges,
       referralCode: userReferralCode,
       referralUrl,
+      referralStats: {
+        referralCode: userReferralCode,
+        referralUrl,
+        totalFriendsReferred: 0,
+        totalReferralPoints: 0,
+        referralHistory: [],
+      },
+      referredBy: referrerId && cleanReferralCode
+        ? {
+            referralCode: cleanReferralCode,
+            bonusPoints: 25,
+            referrerBonusPoints: 25,
+          }
+        : null,
       zohoSync: zohoResult,
     });
   } catch (error: any) {
@@ -319,6 +362,12 @@ export async function POST(req: Request) {
       } catch (rollbackErr) {
         console.error('Rollback failed:', rollbackErr);
       }
+    }
+    if (error?.code === '23505') {
+      return NextResponse.json(
+        { error: 'This email address has already been submitted.' },
+        { status: 409 }
+      );
     }
     console.error('Submit API Error:', error);
     return NextResponse.json(
